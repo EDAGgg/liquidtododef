@@ -1,6 +1,7 @@
 package com.liquidtodo.app
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -239,6 +240,7 @@ private sealed class WRow {
 @Composable
 fun WidgetBody(cfg: WCfg, d: Data) {
     val size = LocalSize.current
+    val ctx = LocalContext.current
     val today = LocalDate.now()
     val groups = buildToday(d, today, false).filter { cfg.sections.isEmpty() || it.first.id in cfg.sections }
     val allRows = groups.flatMap { it.second }
@@ -262,7 +264,7 @@ fun WidgetBody(cfg: WCfg, d: Data) {
         }
     }
     val firstPending = allRows.firstOrNull { !it.done }
-    val open = actionStartActivity<MainActivity>()
+    val open = actionStartActivity(Intent(ctx, MainActivity::class.java))
     val tiny = size.height < 96.dp || size.width < 120.dp
 
     Box(GlanceModifier.fillMaxSize().cornerRadius(cfg.radius.dp).background(ColorProvider(cfg.fillColor()))) {
@@ -362,9 +364,13 @@ private fun RowView(row: WRow, cfg: WCfg, fg: Color, dim: Color) {
 private fun TaskItem(r: TRow, cfg: WCfg, fg: Color, dim: Color) {
     val col = Color(r.color())
     val ts = cfg.textScale
+    val ctx = LocalContext.current
     Row(
         GlanceModifier.fillMaxWidth().padding(vertical = 3.dp)
-            .clickable(actionStartActivity<ToggleActivity>(actionParametersOf(TaskKey to r.task.id))),
+            .clickable(actionStartActivity(
+                Intent(ctx, ToggleActivity::class.java),
+                actionParametersOf(TaskKey to r.task.id)
+            )),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
